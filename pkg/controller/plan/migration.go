@@ -239,6 +239,12 @@ func (r *Migration) begin() (err error) {
 				err = liberr.Wrap(pErr)
 				return
 			}
+			// The status keeps a copy of the VM from the run that created it.
+			// Refresh it, so that this run uses the current spec (e.g. its
+			// hooks or target name), like the pipeline built just above. The
+			// new name is derived from it again when the VM is initialized.
+			status.VM = vm
+			status.NewName = ""
 			r.migrator.Reset(status, pipeline)
 			log.Info(
 				"Pipeline reset.",
